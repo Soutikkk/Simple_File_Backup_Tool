@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto File Backup Tool</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>SecureSync</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-tab="dashboard">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="backup">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span>New Backup</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="schedule">
+                    <i class="fa-regular fa-clock"></i>
+                    <span>Schedules</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="restore">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>Restore & Files</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="logs">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                    <span>History & Logs</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <h1 id="page-title">Dashboard</h1>
+                <div class="user-profile">
+                    <div class="avatar"><i class="fa-solid fa-user"></i></div>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <!-- Toast Notifications -->
+                <div id="toast-container" class="toast-container"></div>
+
+                <!-- Dashboard Tab -->
+                <section id="dashboard" class="tab-content active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fa-solid fa-file-zipper"></i></div>
+                            <div class="stat-info">
+                                <h3>Total Backups</h3>
+                                <p id="stat-total-backups">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fa-solid fa-hard-drive"></i></div>
+                            <div class="stat-info">
+                                <h3>Storage Used</h3>
+                                <p id="stat-total-size">0 MB</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fa-solid fa-stopwatch"></i></div>
+                            <div class="stat-info">
+                                <h3>Active Schedules</h3>
+                                <p id="stat-active-jobs">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-recent">
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <h2>Recent Logs</h2>
+                            </div>
+                            <div class="table-container">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Status</th>
+                                            <th>Message</th>
+                                            <th>Time</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recent-logs-table">
+                                        <!-- Populated via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- New Backup Tab -->
+                <section id="backup" class="tab-content">
+                    <div class="card glass-card form-card">
+                        <h2>Create Manual Backup</h2>
+                        <p class="subtitle">Enter the absolute path of the folder or file you want to back up immediately.</p>
+                        
+                        <form id="manual-backup-form">
+                            <div class="form-group">
+                                <label for="manual-source-path">Source Path</label>
+                                <input type="text" id="manual-source-path" placeholder="e.g., C:\Users\Documents\MyProject" required>
+                                <small>Provide the full absolute path.</small>
+                            </div>
+                            <button type="submit" class="btn btn-primary" id="btn-manual-backup">
+                                <i class="fa-solid fa-play"></i> Start Backup
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- Schedules Tab -->
+                <section id="schedule" class="tab-content">
+                    <div class="two-col-layout">
+                        <div class="card glass-card form-card">
+                            <h2>Schedule New Backup</h2>
+                            <p class="subtitle">Set up automated backups at regular intervals.</p>
+                            
+                            <form id="schedule-backup-form">
+                                <div class="form-group">
+                                    <label for="schedule-source-path">Source Path</label>
+                                    <input type="text" id="schedule-source-path" placeholder="e.g., C:\Users\Documents\MyProject" required>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group half">
+                                        <label for="schedule-interval-value">Every</label>
+                                        <input type="number" id="schedule-interval-value" min="1" value="1" required>
+                                    </div>
+                                    <div class="form-group half">
+                                        <label for="schedule-interval-type">Unit</label>
+                                        <select id="schedule-interval-type">
+                                            <option value="minutes">Minutes</option>
+                                            <option value="hours">Hours</option>
+                                            <option value="days">Days</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fa-solid fa-clock"></i> Create Schedule
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="card glass-card">
+                            <h2>Active Schedules</h2>
+                            <div class="table-container">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Path</th>
+                                            <th>Interval</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="schedules-table">
+                                        <!-- Populated via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Restore & Files Tab -->
+                <section id="restore" class="tab-content">
+                    <div class="card glass-card form-card" id="restore-form-container" style="display: none; margin-bottom: 2rem;">
+                        <div class="card-header">
+                            <h2>Restore Backup</h2>
+                            <button class="btn-icon" onclick="hideRestoreForm()"><i class="fa-solid fa-times"></i></button>
+                        </div>
+                        <p class="subtitle">Restoring: <strong id="restore-filename-display"></strong></p>
+                        <form id="restore-backup-form">
+                            <input type="hidden" id="restore-filename">
+                            <div class="form-group">
+                                <label for="restore-destination-path">Destination Path</label>
+                                <input type="text" id="restore-destination-path" placeholder="e.g., C:\Users\Documents\RestoredFiles" required>
+                                <small>Where should the files be extracted to?</small>
+                            </div>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fa-solid fa-rotate-left"></i> Restore Now
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="card glass-card">
+                        <h2>Available Backups</h2>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Filename</th>
+                                        <th>Size</th>
+                                        <th>Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="backups-table">
+                                    <!-- Populated via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Logs Tab -->
+                <section id="logs" class="tab-content">
+                    <div class="card glass-card">
+                        <h2>System Logs</h2>
+                        <div class="table-container" style="max-height: 600px; overflow-y: auto;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Status</th>
+                                        <th>Time</th>
+                                        <th>Message</th>
+                                        <th>Source Path</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="full-logs-table">
+                                    <!-- Populated via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
